@@ -1,0 +1,134 @@
+-- SERVICES
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+
+-- VARIABLES
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local HRP = Character:WaitForChild("HumanoidRootPart")
+local Backpack = Player:WaitForChild("Backpack")
+local leaderstats = Player:WaitForChild("leaderstats")
+local Level = leaderstats:WaitForChild("Level")
+local Beli = leaderstats:WaitForChild("Beli")
+local Fragments = leaderstats:WaitForChild("Fragments")
+local Points = leaderstats:WaitForChild("Points")
+
+-- CONFIG
+_G.AutoSelectPirate = true
+_G.AutoMastery = true
+_G.AutoGetGodhuman = true
+_G.AutoBuyGodhuman = true
+_G.FPSBoost = true
+_G.TargetMastery = 400
+
+-- === AUTO SELECT PIRATE ===
+if _G.AutoSelectPirate then
+    spawn(function()
+        while wait(1) do
+            pcall(function()
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:FindFirstChild("ClickDetector") then
+                        if string.find(v.Name:lower(), "pirate") then
+                            fireclickdetector(v.ClickDetector)
+                        end
+                    end
+                end
+            end)
+        end
+    end)
+end
+
+-- === FPS BOOSTER ===
+if _G.FPSBoost then
+    spawn(function()
+        settings().Rendering.QualityLevel = 1
+        Lighting.GlobalShadows = false
+        while wait(1) do
+            pcall(function()
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:IsA("ParticleEmitter") then v.Enabled = false end
+                end
+            end)
+        end
+    end)
+end
+
+-- === AUTO STATS ===
+spawn(function()
+    while wait(1) do
+        pcall(function()
+            if Points.Value > 0 then
+                for i=1, Points.Value do
+                    ReplicatedStorage.DefaultEvents.Melee:InvokeServer()
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO FIGHTING STYLE (DRAGON TALON) ===
+local Styles = {"Combat", "Dark Step", "Electro", "Water Kung Fu", "Dragon Breath", "Superhuman", "Sharkman Karate", "Death Step", "Dragon Talon"}
+
+spawn(function()
+    while wait(3) do
+        if not _G.AutoMastery then continue end
+        pcall(function()
+            local Tool = Character:FindFirstChildOfClass("Tool")
+            if Tool and (Tool:GetAttribute("Mastery") or 0) >= _G.TargetMastery then
+                for _, Style in pairs(Styles) do
+                    if Backpack:FindFirstChild(Style) and Style ~= Tool.Name then
+                        Backpack[Style].Parent = Character
+                        task.wait(0.5)
+                        break
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO GET GODHUMAN MATERIALS ===
+spawn(function()
+    while wait(10) do
+        if not _G.AutoGetGodhuman then continue end
+        pcall(function()
+            -- Cari & Ambil Item di Sekitar
+            for _, v in pairs(Workspace:GetDescendants()) do
+                if v:IsA("Part") or v:IsA("Tool") then
+                    local name = v.Name:lower()
+                    if string.find(name, "fish") or string.find(name, "magma") or string.find(name, "ore") or string.find(name, "droplet") or string.find(name, "scale") then
+                        if v:FindFirstChild("ClickDetector") then
+                            fireclickdetector(v.ClickDetector)
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO BUY GODHUMAN ===
+spawn(function()
+    while wait(5) do
+        if not _G.AutoBuyGodhuman then continue end
+        pcall(function()
+            -- Teleport ke Ancient Monk
+            HRP.CFrame = CFrame.new(-3250, 50, -1250) -- Posisi Ancient Monk (Second Sea)
+            task.wait(2)
+            
+            -- Cari NPC
+            local NPC = Workspace:FindFirstChild("Ancient Monk") or Workspace:FindFirstChild("Master Monk")
+            if NPC and NPC:FindFirstChild("ClickDetector") then
+                -- Cek Uang & Fragment
+                if Beli.Value >= 5000000 and Fragments.Value >= 5000 then
+                    fireclickdetector(NPC.ClickDetector)
+                    print("Beli Godhuman Berhasil!")
+                end
+            end
+        end)
+    end
+end)
+
+print("SCRIPT LOADED! DRAGON TALON + GODHUMAN READY 😎🔥")
