@@ -1,0 +1,214 @@
+-- SERVICES
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local VirtualUser = game:GetService("VirtualUser")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+
+-- VARIABLES
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local HRP = Character:WaitForChild("HumanoidRootPart")
+local Backpack = Player:WaitForChild("Backpack")
+local leaderstats = Player:WaitForChild("leaderstats")
+local Level = leaderstats:WaitForChild("Level")
+local Points = leaderstats:WaitForChild("Points")
+local Beli = leaderstats:WaitForChild("Beli")
+local Fragments = leaderstats:WaitForChild("Fragments")
+
+-- CONFIG
+_G.AutoFarm = true
+_G.AutoStats = true
+_G.AutoQuest = true
+_G.AutoIsland = true
+_G.AutoChangeSea = true
+_G.AutoMastery = true
+_G.AutoGetAllItems = true
+_G.AutoBuyFruits = true
+_G.AutoMirage = true
+_G.AutoPullLevel = true
+_G.AutoRaceV2 = true
+_G.AutoRaceV3 = true
+_G.AutoRedeemCode = true
+_G.AutoSelectPirate = true
+_G.AutoGetGodhumanMaterial = true
+_G.AutoBuyGodhuman = true
+_G.AntiBan = true
+_G.FPSBoost = true
+_G.TargetMastery = 400
+_G.StatsType = "Melee"
+
+-- === AUTO SELECT PIRATE SIDE ===
+if _G.AutoSelectPirate then
+    spawn(function()
+        while wait(1) do
+            pcall(function()
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:IsA("GuiButton") or v:FindFirstChild("ClickDetector") then
+                        if string.find(v.Name:lower(), "pirate") then
+                            fireclickdetector(v:FindFirstChild("ClickDetector") or v)
+                            print("Selected Pirate!")
+                        end
+                    end
+                end
+            end)
+        end
+    end)
+end
+
+-- === FPS BOOSTER ===
+if _G.FPSBoost then
+    spawn(function()
+        settings().Rendering.QualityLevel = 1
+        Lighting.GlobalShadows = false
+        while wait(1) do
+            pcall(function()
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:IsA("ParticleEmitter") or v:IsA("Trail") then v.Enabled = false end
+                end
+            end)
+        end
+    end)
+end
+
+-- === AUTO REDEEM CODES ===
+if _G.AutoRedeemCode then
+    spawn(function()
+        task.wait(3)
+        local Codes = {"KITSUNE", "TIGER", "DRAGON", "ADMIN_TROLL", "THEGREATACE", "Axiore", "TantaiGaming", "StrawHatMaine"}
+        for _, Code in pairs(Codes) do
+            pcall(function() ReplicatedStorage.DefaultEvents.RedeemCode:InvokeServer(Code) end)
+            task.wait(0.3)
+        end
+    end)
+end
+
+-- === AUTO STATS ===
+spawn(function()
+    while wait(1) do
+        pcall(function()
+            if _G.AutoStats and Points.Value > 0 then
+                for i = 1, Points.Value do
+                    ReplicatedStorage.DefaultEvents[_G.StatsType]:InvokeServer()
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO BUY FRUITS ===
+spawn(function()
+    while wait(1) do
+        if not _G.AutoBuyFruits then continue end
+        pcall(function()
+            for _, v in pairs(Workspace:GetDescendants()) do
+                if v:FindFirstChild("ClickDetector") then
+                    local Name = v.Name:lower()
+                    if string.find(Name, "kitsune") or string.find(Name, "tiger") or string.find(Name, "dragon") or string.find(Name, "leopard") or string.find(Name, "mammoth") or string.find(Name, "spirit") or string.find(Name, "dough") then
+                        fireclickdetector(v.ClickDetector)
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO GET ALL ITEMS ===
+spawn(function()
+    while wait(2) do
+        if not _G.AutoGetAllItems then continue end
+        pcall(function()
+            for _, v in pairs(Workspace:GetDescendants()) do
+                if v:FindFirstChild("ClickDetector") then
+                    local Name = v.Name:lower()
+                    if string.find(Name, "sword") or string.find(Name, "gun") or string.find(Name, "item") or string.find(Name, "yama") or string.find(Name, "tushita") or string.find(Name, "cursed") then
+                        fireclickdetector(v.ClickDetector)
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO FIGHTING STYLES (DRAGON TALON) ===
+local Styles = {"Combat", "Dark Step", "Electro", "Water Kung Fu", "Dragon Breath", "Superhuman", "Sharkman Karate", "Death Step", "Dragon Talon"}
+
+spawn(function()
+    while wait(5) do
+        if not _G.AutoMastery then continue end
+        pcall(function()
+            local Tool = Character:FindFirstChildOfClass("Tool")
+            if Tool and (Tool:GetAttribute("Mastery") or 0) >= _G.TargetMastery then
+                for _, Style in pairs(Styles) do
+                    if Backpack:FindFirstChild(Style) and Style ~= Tool.Name then
+                        Backpack[Style].Parent = Character
+                        task.wait(0.5)
+                        break
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO GET GODHUMAN MATERIALS ===
+local Materials = {
+    {Name="Fish Tail", Min=20, Pos=Vector3.new(6200, 10, -150)},
+    {Name="Magma Ore", Min=20, Pos=Vector3.new(5500, 15, 200)},
+    {Name="Mystic Droplet", Min=10, Pos=Vector3.new(-3000, 50, 0)},
+    {Name="Dragon Scale", Min=10, Pos=Vector3.new(3000, 50, 0)}
+}
+
+spawn(function()
+    while wait(10) do
+        if not _G.AutoGetGodhumanMaterial then continue end
+        for _, Data in pairs(Materials) do
+            local Item = Player:FindFirstChild(Data.Name) or Backpack:FindFirstChild(Data.Name)
+            if not Item or Item.StackCount < Data.Min then
+                HRP.CFrame = CFrame.new(Data.Pos)
+                print("Collecting "..Data.Name.."...")
+                task.wait(5)
+            end
+        end
+    end
+end)
+
+-- === AUTO BUY GODHUMAN ===
+spawn(function()
+    while wait(10) do
+        if not _G.AutoBuyGodhuman then continue end
+        pcall(function()
+            if Beli.Value >= 5000000 and Fragments.Value >= 5000 then
+                local AncientMonk = Workspace:FindFirstChild("Ancient Monk")
+                if AncientMonk and AncientMonk:FindFirstChild("ClickDetector") then
+                    fireclickdetector(AncientMonk.ClickDetector)
+                    print("Bought Godhuman!")
+                end
+            end
+        end)
+    end
+end)
+
+-- === AUTO TELEPORT ===
+local Islands = {
+    {Level=150, Pos=Vector3.new(4700, 15, -100)},
+    {Level=700, Sea=2, Pos=Vector3.new(-6000, 50, 0)},
+    {Level=1500, Sea=3, Pos=Vector3.new(0, 50, 0)}
+}
+
+spawn(function()
+    while wait(10) do
+        if not _G.AutoIsland then continue end
+        for _, Data in pairs(Islands) do
+            if Level.Value >= Data.Level then
+                HRP.CFrame = CFrame.new(Data.Pos)
+                print("Teleported to Island!")
+                break
+            end
+        end
+    end
+end)
+
+print("Script Loaded!")
+
